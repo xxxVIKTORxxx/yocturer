@@ -35,9 +35,7 @@ export class LLMClient {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${this.apiKey}`,
-        'HTTP-Referer': window.location.origin,
-        'X-Title': 'AI Zoom Tutor'
+        Authorization: `Bearer ${this.apiKey}`
       },
       body: JSON.stringify({
         model: this.model,
@@ -45,6 +43,7 @@ export class LLMClient {
         temperature: 0.5
       })
     });
+
 
     if (!response.ok) {
       const errText = await response.text();
