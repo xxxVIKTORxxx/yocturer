@@ -9,7 +9,14 @@ export class CourseManager {
     this.courseTitle = '';
     this.modules = [];
     this.currentModuleIndex = 0;
+    this.moduleDepth = 0; // 0..5 (Дошкольник -> Волшебник)
     this.history = [];
+  }
+
+  getDepthConfig() {
+    const levels = CONFIG.DEPTH_LEVELS;
+    const idx = Math.min(this.moduleDepth, levels.length - 1);
+    return levels[idx];
   }
 
   reset() {
@@ -17,6 +24,7 @@ export class CourseManager {
     this.courseTitle = '';
     this.modules = [];
     this.currentModuleIndex = 0;
+    this.moduleDepth = 0;
     this.history = [];
 
     this.ui.resetBoard();
@@ -25,17 +33,18 @@ export class CourseManager {
     this.ui.speak(CONFIG.GREETING_TEXT);
   }
 
-  async handleStudentInput(text) {
+  async handleStudentInput(text, options = {}) {
     if (!text.trim()) return;
 
-    this.ui.addMessage('student', text);
+    const displayMessage = options.displayText || text;
+    this.ui.addMessage('student', displayMessage);
     this.ui.setThinking(true);
 
     try {
       if (this.state === 'ONBOARDING') {
         await this.generateSyllabusAndStart(text);
       } else {
-        await this.processLessonTurn(text);
+        await this.processLessonTurn(text, options);
       }
     } catch (error) {
       console.error(error);
@@ -68,6 +77,7 @@ export class CourseManager {
       status: idx === 0 ? 'current' : 'locked'
     }));
     this.currentModuleIndex = 0;
+    this.moduleDepth = 0;
     this.state = 'TEACHING';
 
     this.history = [
@@ -75,26 +85,31 @@ export class CourseManager {
       { role: 'assistant', content: result.speech }
     ];
 
+    const depthCfg = this.getDepthConfig();
     this.ui.updateCourseHeader(this.courseTitle);
-    this.ui.renderSyllabus(this.modules, this.currentModuleIndex);
+    this.ui.renderSyllabus(this.modules, this.currentModuleIndex, depthCfg.badge);
     this.ui.updateSlide(result.slide_title, result.slide_content);
+    this.ui.updateDeepDiveButton(depthCfg.nextBtnLabel);
     this.ui.showNextButton(true);
 
-    const speechText = result.speech || 'Отличная тема! Я составил план курса на доске. Давай начнем с первого модуля.';
+    const speechText = result.speech || 'Отличная тема! Я набросал план курса на доске. Давай начнем с самого простого.';
     this.ui.addMessage('teacher', speechText);
     this.ui.speak(speechText);
   }
 
-  async processLessonTurn(studentMessage) {
+  async processLessonTurn(studentMessage, options = {}) {
     const currentModule = this.modules[this.currentModuleIndex];
     const nextModule = this.modules[this.currentModuleIndex + 1];
+    const depthCfg = this.getDepthConfig();
 
     const contextPrompt = `${CONFIG.LESSON_SYSTEM_PROMPT}
 
 ТЕКУЩИЙ КОНТЕКСТ УРОКА:
 - Курс: "${this.courseTitle}"
 - Текущий модуль (${this.currentModuleIndex + 1} из ${this.modules.length}): "${currentModule?.title || ''}"
-- Следующий модуль: "${nextModule ? nextModule.title : 'НЕТ (это последний модуль)'}"`;
+- Следующий модуль: "${nextModule ? nextModule.title : 'НЕТ (это последний модуль)'}"
+- ТЕКУЩИЙ УРОВЕНЬ ГЛУБИНЫ: ${depthCfg.badge}
+- ИНСТРУКЦИЯ ДЛЯ ЭТОГО УРОВНЯ: ${depthCfg.instruction}`;
 
     this.history.push({ role: 'user', content: studentMessage });
 
@@ -104,7 +119,8 @@ export class CourseManager {
     const result = await this.llm.sendChat(messages);
     this.history.push({ role: 'assistant', content: result.speech });
 
-    if (result.move_to_next_module) {
+    // Если переходим к следующему модулю — сбрасываем глубину обратно на Уровень 0 (Дошкольник)
+    if (result.move_to_next_module && !options.stayOnModule) {
       if (this.modules[this.currentModuleIndex]) {
         this.modules[this.currentModuleIndex].status = 'completed';
       }
@@ -112,6 +128,7 @@ export class CourseManager {
       if (this.currentModuleIndex + 1 < this.modules.length) {
         this.currentModuleIndex += 1;
         this.modules[this.currentModuleIndex].status = 'current';
+        this.moduleDepth = 0;
       } else {
         this.state = 'COMPLETED';
         this.ui.showNextButton(false);
@@ -124,25 +141,43 @@ export class CourseManager {
       this.ui.showNextButton(false);
     }
 
-    this.ui.renderSyllabus(this.modules, this.currentModuleIndex);
+    const updatedDepthCfg = this.getDepthConfig();
+    this.ui.renderSyllabus(this.modules, this.currentModuleIndex, updatedDepthCfg.badge);
+    this.ui.updateDeepDiveButton(updatedDepthCfg.nextBtnLabel);
+
     if (result.slide_title || result.slide_content) {
       this.ui.updateSlide(result.slide_title, result.slide_content);
     }
 
-    const speechText = result.speech || 'Продолжаем! Есть ли вопросы по этому шагу?';
+    const speechText = result.speech || 'Продолжаем! Нажми кнопку углубления или задай свой вопрос.';
     this.ui.addMessage('teacher', speechText);
     this.ui.speak(speechText);
   }
 
-  async forceNextStep() {
-    if (this.state !== 'TEACHING') return;
-    await this.handleStudentInput('Всё понятно, давай переходить к следующему модулю!');
-  }
-
   async requestDeepDive() {
     if (this.state !== 'TEACHING') return;
+    this.moduleDepth += 1;
+    const depthCfg = this.getDepthConfig();
+
     await this.handleStudentInput(
-      'Не переходи к следующему модулю. Разбери эту тему максимально глубоко: объясни внутреннюю механику, подводные камни, приведи детальный реальный пример на доске и дай мне одну практическую задачу для закрепления.'
+      `Переключи объяснение текущего модуля на уровень: ${depthCfg.badge}. Строго следуй инструкции этого уровня и не переходи к следующему модулю.`,
+      {
+        stayOnModule: true,
+        displayText: `🔍 Копаем глубже -> Уровень: ${depthCfg.badge}`
+      }
+    );
+  }
+
+  async forceNextStep() {
+    if (this.state !== 'TEACHING') return;
+    this.moduleDepth = 0;
+    const startDepth = this.getDepthConfig();
+
+    await this.handleStudentInput(
+      `Переходим к следующему модулю! Начни объяснение нового модуля строго с Уровня 0 (${startDepth.badge}) — легко, образно и без перегруза.`,
+      {
+        displayText: '⏭️ Переходим к следующему модулю'
+      }
     );
   }
 }

@@ -84,7 +84,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     updateCourseHeader(title) {
       courseTitleDisplay.textContent = title;
     },
-    renderSyllabus(modules, currentIdx) {
+    renderSyllabus(modules, currentIdx, depthBadge = '') {
       syllabusList.innerHTML = '';
       modules.forEach((mod, idx) => {
         const li = document.createElement('li');
@@ -93,7 +93,14 @@ document.addEventListener('DOMContentLoaded', async () => {
         li.textContent = `${icon} ${idx + 1}. ${mod.title}`;
         syllabusList.appendChild(li);
       });
-      stepCounter.textContent = `Модуль ${Math.min(currentIdx + 1, modules.length)} / ${modules.length}`;
+      const stepText = `Модуль ${Math.min(currentIdx + 1, modules.length)}/${modules.length}`;
+      stepCounter.textContent = depthBadge ? `${stepText} • ${depthBadge}` : stepText;
+    },
+    updateDeepDiveButton(label) {
+      const labelEl = deepDiveBtn.querySelector('.label');
+      if (labelEl && label) {
+        labelEl.textContent = label;
+      }
     },
     updateSlide(title, content) {
       if (!title && !content) return;
