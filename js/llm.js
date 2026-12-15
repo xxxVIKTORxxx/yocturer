@@ -32,19 +32,22 @@ export class LLMClient {
       throw new Error('NO_API_KEY');
     }
 
+    const headers = {
+      'Content-Type': 'application/json'
+    };
+    if (this.apiKey) {
+      headers.Authorization = `Bearer ${this.apiKey}`;
+    }
+
     const response = await fetch(this.apiUrl, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${this.apiKey}`
-      },
+      headers,
       body: JSON.stringify({
         model: this.model,
         messages,
         temperature: 0.5
       })
     });
-
 
     if (!response.ok) {
       const errText = await response.text();
@@ -58,14 +61,12 @@ export class LLMClient {
 
   parseJsonResponse(rawText) {
     try {
-      // Убираем возможные markdown-блоки ```json ... ```
       const cleaned = rawText
         .replace(/^```json\s*/i, '')
         .replace(/^```\s*/i, '')
         .replace(/```\s*$/i, '')
         .trim();
 
-      // Ищем границы JSON-объекта на случай, если модель добавила текст до/после
       const firstBrace = cleaned.indexOf('{');
       const lastBrace = cleaned.lastIndexOf('}');
       if (firstBrace !== -1 && lastBrace !== -1) {
