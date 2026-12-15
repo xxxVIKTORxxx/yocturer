@@ -4,7 +4,7 @@ export const CONFIG = {
 
   // Настройки LLM по умолчанию (OpenRouter без гео-блокировок)
   DEFAULT_API_URL: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completionsgoogleapis.com/v1beta/openai/chat/completions',
-  DEFAULT_MODEL: 'gemini-4-hydrogen',
+  DEFAULT_MODEL: 'gemini-3.5-flash-lite',
 
   // Приветственная фраза при запуске урока
   GREETING_TEXT:
