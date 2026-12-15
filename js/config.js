@@ -3,8 +3,8 @@ export const CONFIG = {
   AVATAR_PATH: './assets/teacher.glb',
 
   // Настройки LLM по умолчанию (OpenRouter без гео-блокировок)
-  DEFAULT_API_URL: 'https://pollinations.ai',
-  DEFAULT_MODEL: 'qwen/qwen-2.5-72b-instruct:free',
+  DEFAULT_API_URL: 'https://googleapis.com/v1beta/openai/chat/completions',
+  DEFAULT_MODEL: 'gemini-2.5-flash',
 
   // Приветственная фраза при запуске урока
   GREETING_TEXT:
