@@ -1,0 +1,484 @@
+:root {
+  --bg-dark: #121417;
+  --bg-panel: #1b1e23;
+  --bg-card: #242830;
+  --border-color: #2f3540;
+  --text-main: #f1f3f5;
+  --text-muted: #9aa1ac;
+  --accent-blue: #2d8cff;
+  --accent-blue-hover: #1a73e8;
+  --accent-yellow: #f59e0b;
+  --accent-red: #e53935;
+  --accent-green: #10b981;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  background-color: var(--bg-dark);
+  color: var(--text-main);
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* Основная сетка: слева сцена, справа чат */
+.zoom-app {
+  display: flex;
+  height: 100vh;
+  width: 100vw;
+}
+
+/* ЛЕВАЯ/ЦЕНТРАЛЬНАЯ ЧАСТЬ */
+.main-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: radial-gradient(circle at center, #1e232b 0%, #101215 100%);
+}
+
+.stage-header {
+  height: 52px;
+  padding: 0 20px;
+  background-color: rgba(27, 30, 35, 0.9);
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.meeting-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.rec-dot {
+  width: 10px;
+  height: 10px;
+  background-color: var(--accent-green);
+  border-radius: 50%;
+  box-shadow: 0 0 8px var(--accent-green);
+}
+
+.header-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.top-btn {
+  background: var(--bg-card);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.top-btn:hover,
+.top-btn.active {
+  background: var(--accent-blue);
+  border-color: var(--accent-blue);
+}
+
+/* РАБОЧАЯ ОБЛАСТЬ ВИДЕО + ДОСКА */
+.video-workspace {
+  flex: 1;
+  position: relative;
+  display: flex;
+  overflow: hidden;
+}
+
+#avatar-container {
+  flex: 1;
+  position: relative;
+  height: 100%;
+  /* Глубокий студийный градиент с подсветкой за спиной преподавателя */
+  background: 
+    radial-gradient(circle at 50% 38%, rgba(45, 140, 255, 0.22) 0%, rgba(18, 22, 29, 0.95) 65%),
+    linear-gradient(180deg, #1a2230 0%, #0d1015 100%);
+}
+
+.loader-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(18, 20, 23, 0.85);
+  color: var(--text-muted);
+  font-size: 15px;
+  z-index: 5;
+}
+
+.loader-overlay.hidden {
+  display: none;
+}
+
+.speaker-badge {
+  position: absolute;
+  bottom: 16px;
+  left: 16px;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(6px);
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  z-index: 4;
+}
+
+.speaker-badge.speaking {
+  border: 1px solid var(--accent-green);
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.35);
+}
+
+/* ИНТЕРАКТИВНАЯ ДОСКА С ПЛАНОМ КУРСА */
+.course-board {
+  width: 380px;
+  max-width: 45%;
+  background: rgba(27, 30, 35, 0.92);
+  backdrop-filter: blur(10px);
+  border-left: 1px solid var(--border-color);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow-y: auto;
+  z-index: 4;
+}
+
+.course-board.hidden {
+  display: none;
+}
+
+.board-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 10px;
+}
+
+.board-header h3 {
+  font-size: 15px;
+}
+
+.step-badge {
+  font-size: 11px;
+  background: var(--bg-card);
+  padding: 4px 8px;
+  border-radius: 12px;
+  color: var(--accent-blue);
+}
+
+.syllabus-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.syllabus-list li {
+  padding: 10px 12px;
+  background: var(--bg-card);
+  border-radius: 8px;
+  font-size: 13px;
+  border-left: 3px solid transparent;
+  color: var(--text-muted);
+}
+
+.syllabus-list li.current {
+  color: var(--text-main);
+  border-left-color: var(--accent-blue);
+  background: rgba(45, 140, 255, 0.12);
+}
+
+.syllabus-list li.completed {
+  color: var(--accent-green);
+  border-left-color: var(--accent-green);
+}
+
+.lesson-slide {
+  background: #14171c;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 14px;
+}
+
+.lesson-slide.hidden {
+  display: none;
+}
+
+.lesson-slide h4 {
+  font-size: 14px;
+  margin-bottom: 8px;
+  color: var(--accent-blue);
+}
+
+.slide-body {
+  font-size: 13px;
+  line-height: 1.55;
+  color: #dce1e8;
+  white-space: pre-wrap;
+}
+
+/* НИЖНЯЯ ПАНЕЛЬ ZOOM */
+.zoom-controls {
+  height: 72px;
+  background-color: var(--bg-panel);
+  border-top: 1px solid var(--border-color);
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.control-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.control-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-main);
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  transition: 0.2s;
+}
+
+.control-btn:hover {
+  background: var(--bg-card);
+}
+
+.control-btn .icon {
+  font-size: 18px;
+}
+
+.control-btn.raise-hand {
+  background: var(--bg-card);
+  border-color: var(--border-color);
+  padding: 8px 20px;
+}
+
+.control-btn.raise-hand.listening {
+  background: rgba(245, 158, 11, 0.2);
+  border-color: var(--accent-yellow);
+  color: var(--accent-yellow);
+  animation: pulse-hand 1.4s infinite;
+}
+
+@keyframes pulse-hand {
+  0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.45); }
+  70% { box-shadow: 0 0 0 10px rgba(245, 158, 11, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+}
+
+.control-btn.primary-action {
+  background: var(--accent-blue);
+}
+
+.control-btn.primary-action:hover {
+  background: var(--accent-blue-hover);
+}
+
+.control-btn.danger:hover {
+  background: rgba(229, 57, 53, 0.2);
+  color: #ff6b6b;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ПРАВАЯ ПАНЕЛЬ ЧАТА */
+.chat-sidebar {
+  width: 340px;
+  background-color: var(--bg-panel);
+  border-left: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+}
+
+.chat-header {
+  height: 52px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+}
+
+.chat-header h3 {
+  font-size: 15px;
+}
+
+.chat-messages {
+  flex: 1;
+  padding: 16px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.msg {
+  max-width: 88%;
+  padding: 10px 13px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
+
+.msg.teacher {
+  align-self: flex-start;
+  background: var(--bg-card);
+  border-bottom-left-radius: 2px;
+}
+
+.msg.student {
+  align-self: flex-end;
+  background: var(--accent-blue);
+  color: #fff;
+  border-bottom-right-radius: 2px;
+}
+
+.msg.system {
+  align-self: center;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+.chat-input-area {
+  padding: 12px;
+  border-top: 1px solid var(--border-color);
+  display: flex;
+  gap: 8px;
+}
+
+#chat-input {
+  flex: 1;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  color: var(--text-main);
+  padding: 8px 10px;
+  font-family: inherit;
+  font-size: 13px;
+  resize: none;
+  outline: none;
+}
+
+#chat-input:focus {
+  border-color: var(--accent-blue);
+}
+
+.send-btn {
+  width: 40px;
+  background: var(--accent-blue);
+  border: none;
+  border-radius: 8px;
+  color: #fff;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.send-btn:hover {
+  background: var(--accent-blue-hover);
+}
+
+/* МОДАЛЬНОЕ ОКНО НАСТРОЕК */
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 20;
+}
+
+.modal-content {
+  width: 440px;
+  max-width: 92vw;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.close-btn {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.modal-body label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.modal-body input,
+.modal-body select {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  padding: 8px 10px;
+  color: var(--text-main);
+  font-size: 13px;
+}
+
+.modal-footer {
+  margin-top: 18px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.save-btn {
+  background: var(--accent-blue);
+  color: #fff;
+  border: none;
+  padding: 9px 18px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 500;
+}

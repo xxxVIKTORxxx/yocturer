@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Zoom Tutor — Интерактивный 3D-преподаватель</title>
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- Import Map для подключения Three.js без сборщиков -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="zoom-app">
+    <!-- ОСНОВНАЯ РАБОЧАЯ ОБЛАСТЬ -->
+    <div class="main-stage">
+      <!-- Верхняя панель статуса звонка -->
+      <header class="stage-header">
+        <div class="meeting-info">
+          <span class="rec-dot"></span>
+          <span id="course-title-display">Индивидуальный урок с ИИ-преподавателем</span>
+        </div>
+        <div class="header-actions">
+          <button id="toggle-board-btn" class="top-btn active" title="Показать/скрыть доску">
+            📋 Доска и план
+          </button>
+          <button id="open-settings-btn" class="top-btn" title="Настройки API и голоса">
+            ⚙️ Настройки
+          </button>
+        </div>
+      </header>
+
+      <!-- Контейнер 3D-сцены и виртуальной доски -->
+      <div class="video-workspace">
+        <!-- Канвас для Three.js аватара -->
+        <div id="avatar-container">
+          <div id="avatar-loader" class="loader-overlay">Загрузка 3D-преподавателя...</div>
+        </div>
+
+        <!-- Плашка имени преподавателя в углу как в Zoom -->
+        <div class="speaker-badge">
+          <span id="mic-indicator" class="mic-icon">🎙️</span>
+          <span>Преподаватель (AI)</span>
+        </div>
+
+        <!-- Интерактивная доска / слайд курса -->
+        <aside id="course-board" class="course-board">
+          <div class="board-header">
+            <h3>План обучения</h3>
+            <span id="step-counter" class="step-badge">Ожидание темы</span>
+          </div>
+          <ul id="syllabus-list" class="syllabus-list">
+            <li class="empty-hint">Назовите тему урока в чате или голосом, чтобы сформировать программу.</li>
+          </ul>
+          <div id="lesson-slide" class="lesson-slide hidden">
+            <h4 id="slide-title"></h4>
+            <div id="slide-content" class="slide-body"></div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Нижняя панель управления Zoom -->
+      <footer class="zoom-controls">
+        <div class="control-group">
+          <button id="tts-toggle-btn" class="control-btn active" title="Включить/выключить озвучку">
+            <span class="icon">🔊</span>
+            <span class="label">Звук вкл</span>
+          </button>
+          <button id="replay-btn" class="control-btn" title="Повторить последнюю реплику">
+            <span class="icon">🔄</span>
+            <span class="label">Повторить</span>
+          </button>
+        </div>
+
+        <div class="control-group center-controls">
+          <button id="raise-hand-btn" class="control-btn raise-hand" title="Нажмите и говорите">
+            <span class="icon">✋</span>
+            <span class="label" id="hand-btn-label">Поднять руку (Говорить)</span>
+          </button>
+          <button id="next-step-btn" class="control-btn primary-action hidden">
+            <span class="icon">⏭️</span>
+            <span class="label">Следующий шаг</span>
+          </button>
+        </div>
+
+        <div class="control-group">
+          <button id="reset-course-btn" class="control-btn danger" title="Начать новый курс">
+            <span class="icon">🚪</span>
+            <span class="label">Сброс</span>
+          </button>
+        </div>
+      </footer>
+    </div>
+
+    <!-- ПРАВАЯ ПАНЕЛЬ ЧАТА -->
+    <aside class="chat-sidebar">
+      <div class="chat-header">
+        <h3>Чат урока</h3>
+      </div>
+
+      <div id="chat-messages" class="chat-messages">
+        <!-- Сообщения будут добавляться сюда через JS -->
+      </div>
+
+      <form id="chat-form" class="chat-input-area">
+        <textarea
+          id="chat-input"
+          rows="2"
+          placeholder="Напишите ответ или вопрос... (Enter — отправить)"
+        ></textarea>
+        <button type="submit" id="send-btn" class="send-btn" title="Отправить">➤</button>
+      </form>
+    </aside>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО НАСТРОЕК -->
+  <div id="settings-modal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Настройки подключения</h3>
+        <button id="close-settings-btn" class="close-btn">✖</button>
+      </div>
+      <div class="modal-body">
+        <label>
+          API Endpoint (по умолчанию OpenRouter):
+          <input type="text" id="api-url-input" value="https://openrouter.ai" />
+        </label>
+        <label>
+          API Ключ (бесплатный ключ с openrouter.ai):
+          <input type="password" id="api-key-input" placeholder="sk-or-v1-..." />
+        </label>
+        <label>
+          Модель LLM (бесплатные `:free` модели):
+          <input type="text" id="model-input" value="qwen/qwen-2.5-72b-instruct:free" />
+        </label>
+        <label>
+          Голос преподавателя (TTS):
+          <select id="voice-select"></select>
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button id="save-settings-btn" class="save-btn">Сохранить настройки</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Главная точка входа -->
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
