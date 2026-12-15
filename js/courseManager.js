@@ -138,4 +138,11 @@ export class CourseManager {
     if (this.state !== 'TEACHING') return;
     await this.handleStudentInput('Всё понятно, давай переходить к следующему модулю!');
   }
+
+  async requestDeepDive() {
+    if (this.state !== 'TEACHING') return;
+    await this.handleStudentInput(
+      'Не переходи к следующему модулю. Разбери эту тему максимально глубоко: объясни внутреннюю механику, подводные камни, приведи детальный реальный пример на доске и дай мне одну практическую задачу для закрепления.'
+    );
+  }
 }

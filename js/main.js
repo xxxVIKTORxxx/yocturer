@@ -50,6 +50,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   const slideTitle = document.getElementById('slide-title');
   const slideContent = document.getElementById('slide-content');
   const nextStepBtn = document.getElementById('next-step-btn');
+  const deepDiveBtn = document.getElementById('deep-dive-btn');
+
 
   let thinkingEl = null;
 
@@ -105,11 +107,14 @@ document.addEventListener('DOMContentLoaded', async () => {
       syllabusList.innerHTML =
         '<li class="empty-hint">Назовите тему урока в чате или голосом, чтобы сформировать программу.</li>';
       lessonSlide.classList.add('hidden');
+      deepDiveBtn.classList.add('hidden');
       nextStepBtn.classList.add('hidden');
     },
     showNextButton(visible) {
+      deepDiveBtn.classList.toggle('hidden', !visible);
       nextStepBtn.classList.toggle('hidden', !visible);
     },
+
     openSettings() {
       document.getElementById('settings-modal').classList.remove('hidden');
     }
@@ -138,10 +143,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     courseManager.forceNextStep();
   });
 
+  deepDiveBtn.addEventListener('click', () => {
+    courseManager.requestDeepDive();
+  });
+
   document.getElementById('reset-course-btn').addEventListener('click', () => {
     speech.stopSpeaking();
     courseManager.reset();
   });
+  
 
   const toggleBoardBtn = document.getElementById('toggle-board-btn');
   const courseBoard = document.getElementById('course-board');
