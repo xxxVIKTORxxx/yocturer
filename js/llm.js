@@ -25,6 +25,10 @@ export class LLMClient {
   hasApiKey() {
     return Boolean(this.apiKey && this.apiKey.length > 5);
   }
+  hasApiKey() {
+  if (this.apiUrl.startsWith('/')) return true;
+  return Boolean(this.apiKey && this.apiKey.length > 5);
+  }
 
   async sendChat(messages) {
     if (!this.hasApiKey()) {
