@@ -27,6 +27,35 @@ export class LLMClient {
     return Boolean(this.apiKey && this.apiKey.length > 5);
   }
 
+  async sendChat(messages) {
+    if (!this.hasApiKey()) {
+      throw new Error('NO_API_KEY');
+    }
+
+    const response = await fetch(this.apiUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${this.apiKey}`
+      },
+      body: JSON.stringify({
+        model: this.model,
+        messages,
+        temperature: 0.5
+      })
+    });
+
+
+    if (!response.ok) {
+      const errText = await response.text();
+      throw new Error(`API Error (${response.status}): ${errText}`);
+    }
+
+    const data = await response.json();
+    const rawContent = data.choices?.[0]?.message?.content || '';
+    return this.parseJsonResponse(rawContent);
+  }
+
   parseJsonResponse(rawText) {
     try {
       // Убираем возможные markdown-блоки ```json ... ```
